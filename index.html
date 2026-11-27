@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Brain Trainer</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #fff;
+    padding: 16px;
+    overflow: hidden;
+  }
+  .app {
+    width: 100%;
+    max-width: 400px;
+    background: rgba(255,255,255,0.05);
+    backdrop-filter: blur(20px);
+    border-radius: 24px;
+    padding: 24px;
+    border: 1px solid rgba(255,255,255,0.1);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  }
+  h1 {
+    text-align: center;
+    font-size: 22px;
+    margin-bottom: 4px;
+    background: linear-gradient(90deg, #00d4ff, #7b2cbf);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .subtitle {
+    text-align: center;
+    font-size: 12px;
+    color: #888;
+    margin-bottom: 20px;
+  }
+  .stats {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    gap: 8px;
+  }
+  .stat {
+    flex: 1;
+    background: rgba(255,255,255,0.08);
+    border-radius: 12px;
+    padding: 10px;
+    text-align: center;
+  }
+  .stat-label { font-size: 10px; color: #888; text-transform: uppercase; letter-spacing: 1px; }
+  .stat-value { font-size: 20px; font-weight: bold; color: #00d4ff; margin-top: 2px; }
+
+  .menu-btn {
+    display: block;
+    width: 100%;
+    padding: 16px;
+    margin-bottom: 10px;
+    border: none;
+    border-radius: 14px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #fff;
+    cursor: pointer;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    transition: transform 0.1s, box-shadow 0.2s;
+    box-shadow: 0 4px 15px rgba(102,126,234,0.4);
+  }
+  .menu-btn:active { transform: scale(0.97); }
+  .menu-btn .desc { display: block; font-size: 11px; font-weight: 400; opacity: 0.8; margin-top: 3px; }
+
+  .game-area { display: none; }
+  .game-area.active { display: block; }
+
+  .question {
+    text-align: center;
+    font-size: 42px;
+    font-weight: bold;
+    margin: 24px 0;
+    min-height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    letter-spacing: 2px;
+  }
+  .options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .option-btn {
+    padding: 18px;
+    border: 2px solid rgba(255,255,255,0.15);
+    border-radius: 14px;
+    background: rgba(255,255,255,0.08);
+    color: #fff;
+    font-size: 22px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .option-btn:active { transform: scale(0.95); }
+  .option-btn.correct { background: #00c853; border-color: #00c853; }
+  .option-btn.wrong { background: #ff1744; border-color: #ff1744; }
+  .option-btn:disabled { opacity: 0.6; }
+
+  .feedback {
+    text-align: center;
+    font-size: 16px;
+    font-weight: bold;
+    height: 24px;
+    margin-top: 14px;
+  }
+  .feedback.good { color: #00e676; }
+  .feedback.bad { color: #ff5252; }
+
+  .back-btn {
+    width: 100%;
+    padding: 12px;
+    margin-top: 16px;
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 12px;
+    background: transparent;
+    color: #aaa;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .back-btn:active { background: rgba(255,255,255,0.1); }
+
+  .game-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .game-title { font-size: 16px; font-weight: 600; color: #00d4ff; }
+  .timer { font-size: 14px; color: #ffab40; font-weight: bold; }
+
+  .grid-game {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin: 16px 0;
+  }
+  .grid-cell {
+    aspect-ratio: 1;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.08);
+    border: 2px solid transparent;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .grid-cell.active-cell {
+    background: linear-gradient(135deg, #00d4ff, #7b2cbf);
+    transform: scale(1.05);
+    box-shadow: 0 0 20px rgba(0,212,255,0.5);
+  }
+  .grid-cell:active { transform: scale(0.95); }
+
+  .progress-bar {
+    height: 4px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 2px;
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #00d4ff, #7b2cbf);
+    width: 0%;
+    transition: width 0.3s;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <h1>🧠 Brain Trainer</h1>
+  <div class="subtitle">Latih otakmu setiap hari</div>
+
+  <!-- MENU -->
+  <div id="menu" class="game-area active">
+    <div class="stats">
+      <div class="stat"><div class="stat-label">Skor</div><div class="stat-value" id="totalScore">0</div></div>
+      <div class="stat"><div class="stat-label">Benar</div><div class="stat-value" id="totalCorrect">0</div></div>
+      <div class="stat"><div class="stat-label">Streak</div><div class="stat-value" id="bestStreak">0</div></div>
+    </div>
+    <button class="menu-btn" onclick="startMath()">🔢 Hitung Cepat<span class="desc">Selesaikan soal matematika</span></button>
+    <button class="menu-btn" onclick="startMemory()">🎯 Ingat Pola<span class="desc">Ingat posisi kotak yang menyala</span></button>
+    <button class="menu-btn" onclick="startSequence()">🔗 Urutan Angka<span class="desc">Pilih angka dari kecil ke besar</span></button>
+  </div>
+
+  <!-- MATH GAME -->
+  <div id="mathGame" class="game-area">
+    <div class="game-header">
+      <span class="game-title">🔢 Hitung Cepat</span>
+      <span class="timer" id="mathTimer">60s</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="mathProgress"></div></div>
+    <div class="stats">
+      <div class="stat"><div class="stat-label">Skor</div><div class="stat-value" id="mathScore">0</div></div>
+      <div class="stat"><div class="stat-label">Streak</div><div class="stat-value" id="mathStreak">0</div></div>
+    </div>
+    <div class="question" id="mathQuestion">—</div>
+    <div class="options" id="mathOptions"></div>
+    <div class="feedback" id="mathFeedback"></div>
+    <button class="back-btn" onclick="exitGame()">← Kembali</button>
+  </div>
+
+  <!-- MEMORY GAME -->
+  <div id="memoryGame" class="game-area">
+    <div class="game-header">
+      <span class="game-title">🎯 Ingat Pola</span>
+      <span class="timer" id="memLevel">Level 1</span>
+    </div>
+    <div class="question" style="font-size:20px; min-height:30px;" id="memStatus">Perhatikan...</div>
+    <div class="grid-game" id="memGrid"></div>
+    <div class="feedback" id="memFeedback"></div>
+    <div class="stats">
+      <div class="stat"><div class="stat-label">Level</div><div class="stat-value" id="memScore">0</div></div>
+    </div>
+    <button class="back-btn" onclick="exitGame()">← Kembali</button>
+  </div>
+
+  <!-- SEQUENCE GAME -->
+  <div id="seqGame" class="game-area">
+    <div class="game-header">
+      <span class="game-title">🔗 Urutan Angka</span>
+      <span class="timer" id="seqTimer">30s</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="seqProgress"></div></div>
+    <div class="question" style="font-size:16px; min-height:30px;" id="seqStatus">Klik dari angka terkecil</div>
+    <div class="grid-game" id="seqGrid"></div>
+    <div class="feedback" id="seqFeedback"></div>
+    <div class="stats">
+      <div class="stat"><div class="stat-label">Skor</div><div class="stat-value" id="seqScore">0</div></div>
+      <div class="stat"><div class="stat-label">Benar</div><div class="stat-value" id="seqRounds">0</div></div>
+    </div>
+    <button class="back-btn" onclick="exitGame()">← Kembali</button>
+  </div>
+</div>
+
+<script>
+// Global stats
+let stats = { score: 0, correct: 0, streak: 0, bestStreak: 0 };
+
+function updateGlobalStats() {
+  document.getElementById('totalScore').textContent = stats.score;
+  document.getElementById('totalCorrect').textContent = stats.correct;
+  document.getElementById('bestStreak').textContent = stats.bestStreak;
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.game-area').forEach(el => el.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function exitGame() {
+  clearInterval(mathTimerId);
+  clearInterval(seqTimerId);
+  clearTimeout(memTimeout);
+  showScreen('menu');
+  updateGlobalStats();
+}
+
+// ===== MATH GAME =====
+let mathTimerId, mathCurrentAnswer, mathTimeLeft = 60, mathScoreVal = 0, mathStreakVal = 0;
+
+function startMath() {
+  showScreen('mathGame');
+  mathTimeLeft = 60;
+  mathScoreVal = 0;
+  mathStreakVal = 0;
+  document.getElementById('mathScore').textContent = 0;
+  document.getElementById('mathStreak').textContent = 0;
+  document.getElementById('mathFeedback').textContent = '';
+  nextMath();
+  
+  clearInterval(mathTimerId);
+  updateMathTimer();
+  mathTimerId = setInterval(() => {
+    mathTimeLeft--;
+    updateMathTimer();
+    if (mathTimeLeft <= 0) {
+      clearInterval(mathTimerId);
+      endMath();
+    }
+  }, 1000);
+}
+
+function updateMathTimer() {
+  document.getElementById('mathTimer').textContent = mathTimeLeft + 's';
+  document.getElementById('mathProgress').style.width = (mathTimeLeft / 60 * 100) + '%';
+}
+
+function nextMath() {
+  const ops = ['+', '-', '×'];
+  const op = ops[Math.floor(Math.random() * ops.length)];
+  let a, b, ans;
+  
+  if (op === '+') {
+    a = Math.floor(Math.random() * 50) + 10;
+    b = Math.floor(Math.random() * 50) + 10;
+    ans = a + b;
+  } else if (op === '-') {
+    a = Math.floor(Math.random() * 50) + 20;
+    b = Math.floor(Math.random() * 20) + 1;
+    ans = a - b;
+  } else {
+    a = Math.floor(Math.random() * 12) + 2;
+    b = Math.floor(Math.random() * 12) + 2;
+    ans = a * b;
+  }
+  
+  mathCurrentAnswer = ans;
+  document.getElementById('mathQuestion').textContent = `${a} ${op} ${b} = ?`;
+  
+  // Generate options
+  const options = new Set([ans]);
+  while (options.size < 4) {
+    const offset = Math.floor(Math.random() * 20) - 10;
+    const wrong = ans + (offset === 0 ? 5 : offset);
+    if (wrong >= 0) options.add(wrong);
+  }
+  
+  const optsArray = [...options].sort(() => Math.random() - 0.5);
+  const container = document.getElementById('mathOptions');
+  container.innerHTML = '';
+  optsArray.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.textContent = opt;
+    btn.onclick = () => checkMathAnswer(btn, opt);
+    container.appendChild(btn);
+  });
+}
+
+function checkMathAnswer(btn, val) {
+  const feedback = document.getElementById('mathFeedback');
+  if (val === mathCurrentAnswer) {
+    btn.classList.add('correct');
+    mathScoreVal += 10 + mathStreakVal * 2;
+    mathStreakVal++;
+    stats.score += 10 + mathStreakVal * 2;
+    stats.correct++;
+    if (mathStreakVal > stats.bestStreak) stats.bestStreak = mathStreakVal;
+    feedback.textContent = '✓ Benar! +' + (10 + (mathStreakVal-1) * 2);
+    feedback.className = 'feedback good';
+    document.getElementById('mathScore').textContent = mathScoreVal;
+    document.getElementById('mathStreak').textContent = mathStreakVal;
+    updateGlobalStats();
+    document.querySelectorAll('#mathOptions .option-btn').forEach(b => b.disabled = true);
+    setTimeout(nextMath, 400);
+  } else {
+    btn.classList.add('wrong');
+    mathStreakVal = 0;
+    feedback.textContent = '✗ Salah! Jawaban: ' + mathCurrentAnswer;
+    feedback.className = 'feedback bad';
+    document.getElementById('mathStreak').textContent = 0;
+    document.querySelectorAll('#mathOptions .option-btn').forEach(b => {
+      b.disabled = true;
+      if (parseInt(b.textContent) === mathCurrentAnswer) b.classList.add('correct');
+    });
+    setTimeout(nextMath, 800);
+  }
+}
+
+function endMath() {
+  document.getElementById('mathQuestion').textContent = '⏰ Waktu habis!';
+  document.getElementById('mathOptions').innerHTML = '';
+  document.getElementById('mathFeedback').textContent = 'Skor akhir: ' + mathScoreVal;
+  document.getElementById('mathFeedback').className = 'feedback good';
+}
+
+// ===== MEMORY GAME =====
+let memTimeout, memLevelVal = 0, memPattern = [], memInput = [], memShowingPattern = false, memGridSize = 9;
+
+function startMemory() {
+  showScreen('memoryGame');
+  memLevelVal = 0;
+  document.getElementById('memScore').textContent = 0;
+  document.getElementById('memFeedback').textContent = '';
+  startMemoryLevel();
+}
+
+function startMemoryLevel() {
+  memLevelVal++;
+  document.getElementById('memScore').textContent = memLevelVal - 1;
+  document.getElementById('memLevel').textContent = 'Level ' + memLevelVal;
+  document.getElementById('memStatus').textContent = 'Perhatikan...';
+  document.getElementById('memFeedback').textContent = '';
+  
+  // Pattern length = 2 + level
+  const patternLength = Math.min(2 + memLevelVal, 8);
+  
+  // Build grid
+  const grid = document.getElementById('memGrid');
+  grid.innerHTML = '';
+  memGridSize = 9;
+  for (let i = 0; i < memGridSize; i++) {
+    const cell = document.createElement('div');
+    cell.className = 'grid-cell';
+    cell.dataset.index = i;
+    cell.onclick = () => handleMemoryClick(i);
+    grid.appendChild(cell);
+  }
+  
+  // Generate pattern
+  memPattern = [];
+  const available = [...Array(memGridSize).keys()];
+  for (let i = 0; i < patternLength; i++) {
+    const idx = Math.floor(Math.random() * available.length);
+    memPattern.push(available.splice(idx, 1)[0]);
+  }
+  memInput = [];
+  memShowingPattern = true;
+  showMemoryPattern(0);
+}
+
+function showMemoryPattern(i) {
+  if (i >= memPattern.length) {
+    memShowingPattern = false;
+    document.getElementById('memStatus').textContent = 'Sekarang ulangi!';
+    return;
+  }
+  const cells = document.querySelectorAll('#memGrid .grid-cell');
+  const cell = cells[memPattern[i]];
+  cell.classList.add('active-cell');
+  setTimeout(() => {
+    cell.classList.remove('active-cell');
+    memTimeout = setTimeout(() => showMemoryPattern(i + 1), 200);
+  }, 500);
+}
+
+function handleMemoryClick(idx) {
+  if (memShowingPattern) return;
+  const cells = document.querySelectorAll('#memGrid .grid-cell');
+  const cell = cells[idx];
+  const expected = memPattern[memInput.length];
+  
+  if (idx === expected) {
+    cell.classList.add('active-cell');
+    memInput.push(idx);
+    setTimeout(() => cell.classList.remove('active-cell'), 200);
+    
+    if (memInput.length === memPattern.length) {
+      document.getElementById('memFeedback').textContent = '✓ Benar! Lanjut level ' + (memLevelVal + 1);
+      document.getElementById('memFeedback').className = 'feedback good';
+      stats.score += memLevelVal * 5;
+      stats.correct++;
+      updateGlobalStats();
+      setTimeout(startMemoryLevel, 1000);
+    }
+  } else {
+    cell.classList.add('wrong');
+    document.getElementById('memFeedback').textContent = '✗ Salah! Game over. Level: ' + (memLevelVal - 1);
+    document.getElementById('memFeedback').className = 'feedback bad';
+    document.getElementById('memScore').textContent = memLevelVal - 1;
+    memShowingPattern = true;
+    setTimeout(() => {
+      if (confirm('Game Over! Level tercapai: ' + (memLevelVal - 1) + '\nMain lagi?')) {
+        startMemory();
+      } else {
+        exitGame();
+      }
+    }, 500);
+  }
+}
+
+// ===== SEQUENCE GAME =====
+let seqTimerId, seqScoreVal = 0, seqRoundsVal = 0, seqTimeLeft = 30, seqNumbers = [], seqNextIndex = 0;
+
+function startSequence() {
+  showScreen('seqGame');
+  seqScoreVal = 0;
+  seqRoundsVal = 0;
+  seqTimeLeft = 30;
+  document.getElementById('seqScore').textContent = 0;
+  document.getElementById('seqRounds').textContent = 0;
+  document.getElementById('seqFeedback').textContent = '';
+  nextSequence();
+  
+  clearInterval(seqTimerId);
+  updateSeqTimer();
+  seqTimerId = setInterval(() => {
+    seqTimeLeft--;
+    updateSeqTimer();
+    if (seqTimeLeft <= 0) {
+      clearInterval(seqTimerId);
+      endSequence();
+    }
+  }, 1000);
+}
+
+function updateSeqTimer() {
+  document.getElementById('seqTimer').textContent = seqTimeLeft + 's';
+  document.getElementById('seqProgress').style.width = (seqTimeLeft / 30 * 100) + '%';
+}
+
+function nextSequence() {
+  document.getElementById('seqStatus').textContent = 'Klik dari angka terkecil ke terbesar';
+  const count = 6;
+  seqNumbers = [];
+  const used = new Set();
+  while (seqNumbers.length < count) {
+    const n = Math.floor(Math.random() * 50) + 1;
+    if (!used.has(n)) { used.add(n); seqNumbers.push(n); }
+  }
+  seqNextIndex = 0;
+  
+  // Render in random positions
+  const shuffled = [...seqNumbers].sort(() => Math.random() - 0.5);
+  const grid = document.getElementById('seqGrid');
+  grid.innerHTML = '';
+  grid.style.gridTemplateColumns = 'repeat(3, 1fr)';
+  shuffled.forEach(num => {
+    const cell = document.createElement('div');
+    cell.className = 'grid-cell';
+    cell.style.display = 'flex';
+    cell.style.alignItems = 'center';
+    cell.style.justifyContent = 'center';
+    cell.style.fontSize = '20px';
+    cell.style.fontWeight = 'bold';
+    cell.textContent = num;
+    cell.dataset.num = num;
+    cell.onclick = () => handleSeqClick(cell, num);
+    grid.appendChild(cell);
+  });
+}
+
+function handleSeqClick(cell, num) {
+  const sorted = [...seqNumbers].sort((a, b) => a - b);
+  const expected = sorted[seqNextIndex];
+  const feedback = document.getElementById('seqFeedback');
+  
+  if (num === expected) {
+    cell.classList.add('active-cell');
+    cell.style.pointerEvents = 'none';
+    seqNextIndex++;
+    
+    if (seqNextIndex === seqNumbers.length) {
+      feedback.textContent = '✓ Sempurna! +50';
+      feedback.className = 'feedback good';
+      seqScoreVal += 50;
+      seqRoundsVal++;
+      stats.score += 50;
+      stats.correct++;
+      updateGlobalStats();
+      document.getElementById('seqScore').textContent = seqScoreVal;
+      document.getElementById('seqRounds').textContent = seqRoundsVal;
+      document.querySelectorAll('#seqGrid .grid-cell').forEach(c => c.style.pointerEvents = 'none');
+      setTimeout(nextSequence, 600);
+    }
+  } else {
+    cell.classList.add('wrong');
+    feedback.textContent = '✗ Salah! Harusnya ' + expected;
+    feedback.className = 'feedback bad';
+    seqNextIndex = 0;
+    document.querySelectorAll('#seqGrid .grid-cell').forEach(c => {
+      c.classList.remove('active-cell');
+      c.style.pointerEvents = '';
+    });
+    setTimeout(() => {
+      feedback.textContent = '';
+      document.getElementById('seqStatus').textContent = 'Coba lagi dari awal';
+    }, 1000);
+  }
+}
+
+function endSequence() {
+  document.getElementById('seqStatus').textContent = '⏰ Waktu habis!';
+  document.getElementById('seqFeedback').textContent = 'Skor akhir: ' + seqScoreVal;
+  document.getElementById('seqFeedback').className = 'feedback good';
+  document.querySelectorAll('#seqGrid .grid-cell').forEach(c => c.style.pointerEvents = 'none');
+}
+
+updateGlobalStats();
+</script>
+</body>
+</html>
